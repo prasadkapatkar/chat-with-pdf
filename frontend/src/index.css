@@ -1,0 +1,127 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Space+Grotesk:wght@300..700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-sans: 'DM Sans', system-ui, sans-serif;
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
+
+    --background: 40 20% 98%;
+    --foreground: 220 25% 10%;
+
+    --card: 40 15% 99%;
+    --card-foreground: 220 25% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 25% 10%;
+
+    --primary: 173 58% 39%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 40 10% 94%;
+    --secondary-foreground: 220 15% 20%;
+
+    --muted: 40 10% 94%;
+    --muted-foreground: 220 10% 46%;
+
+    --accent: 173 30% 93%;
+    --accent-foreground: 173 58% 25%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 13% 90%;
+    --input: 220 13% 90%;
+    --ring: 173 58% 39%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 40 15% 97%;
+    --sidebar-foreground: 220 15% 20%;
+    --sidebar-primary: 173 58% 39%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 40 10% 93%;
+    --sidebar-accent-foreground: 220 15% 15%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 173 58% 39%;
+  }
+
+  .dark {
+    --background: 224 25% 7%;
+    --foreground: 40 15% 93%;
+
+    --card: 224 20% 10%;
+    --card-foreground: 40 15% 93%;
+
+    --popover: 224 20% 10%;
+    --popover-foreground: 40 15% 93%;
+
+    --primary: 173 58% 50%;
+    --primary-foreground: 224 25% 7%;
+
+    --secondary: 224 15% 15%;
+    --secondary-foreground: 40 15% 88%;
+
+    --muted: 224 15% 15%;
+    --muted-foreground: 220 10% 55%;
+
+    --accent: 224 15% 16%;
+    --accent-foreground: 173 58% 50%;
+
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 40 15% 93%;
+
+    --border: 224 15% 17%;
+    --input: 224 15% 17%;
+    --ring: 173 58% 50%;
+
+    --sidebar-background: 224 20% 8%;
+    --sidebar-foreground: 40 10% 85%;
+    --sidebar-primary: 173 58% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 224 15% 13%;
+    --sidebar-accent-foreground: 40 10% 90%;
+    --sidebar-border: 224 15% 14%;
+    --sidebar-ring: 173 58% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+  }
+}
+
+/* Prose overrides for markdown */
+.prose {
+  --tw-prose-body: hsl(var(--foreground));
+  --tw-prose-headings: hsl(var(--foreground));
+  --tw-prose-bold: hsl(var(--foreground));
+  --tw-prose-code: hsl(var(--primary));
+  --tw-prose-quotes: hsl(var(--muted-foreground));
+  --tw-prose-quote-borders: hsl(var(--border));
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.3);
+}
