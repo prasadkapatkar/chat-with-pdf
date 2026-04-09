@@ -12,7 +12,7 @@ const loadChatsFromStorage = (): Chat[] => {
     const stored = localStorage.getItem(CHAT_STORAGE_KEY);
     if (!stored) return [];
     const chats = JSON.parse(stored);
-    // Convert date strings back to Date objects
+    // Convert date strings back to Date objects, ensure no lingering streaming state
     return chats.map((chat: any) => ({
       ...chat,
       createdAt: new Date(chat.createdAt),
@@ -20,6 +20,7 @@ const loadChatsFromStorage = (): Chat[] => {
       messages: chat.messages.map((msg: any) => ({
         ...msg,
         timestamp: new Date(msg.timestamp),
+        isStreaming: false, // Override any stuck streaming state
       })),
     }));
   } catch (error) {
@@ -49,6 +50,7 @@ interface ChatStore {
   selectedModel: string;
   sambanovaApiKey: string;
   nResults: number;
+  ttsVoice: string;
 
   createChat: () => string;
   deleteChat: (id: string) => Promise<void>;
@@ -64,6 +66,7 @@ interface ChatStore {
   setSelectedModel: (model: string) => void;
   setSambanovaApiKey: (key: string) => void;
   setNResults: (n: number) => void;
+  setTtsVoice: (voice: string) => void;
   toggleSidebar: () => void;
   togglePdfPanel: () => void;
   loadChatsFromBackend: () => Promise<void>;
@@ -77,12 +80,13 @@ export const useChatStore = create<ChatStore>((set, get) => ({
   activePdfId: null,
   analysisMode: 'simple',
   sidebarOpen: true,
-  pdfPanelOpen: false,
+  pdfPanelOpen: true,
   streamingMessageId: null,
   llmProvider: 'Ollama',
   selectedModel: '',
   sambanovaApiKey: '',
   nResults: 5,
+  ttsVoice: 'en-US-AndrewNeural',
 
   updatePdf: (id, updates) => {
     console.log('[Store] updatePdf called for', id, 'updates:', Object.keys(updates));
@@ -110,7 +114,7 @@ export const useChatStore = create<ChatStore>((set, get) => ({
     set((s) => {
       const newChats = [chat, ...s.chats];
       saveChatsToStorage(newChats);
-      return { chats: newChats, activeChatId: id };
+      return { chats: newChats, activeChatId: id, pdfPanelOpen: true };
     });
     return id;
   },
@@ -152,7 +156,7 @@ export const useChatStore = create<ChatStore>((set, get) => ({
   },
 
   setActiveChat: async (id) => {
-    set({ activeChatId: id });
+    set({ activeChatId: id, pdfPanelOpen: true });
     await get().loadChatMessages(id);
   },
 
@@ -172,6 +176,7 @@ export const useChatStore = create<ChatStore>((set, get) => ({
                 messages: chat.messages.map((msg: any) => ({
                   ...msg,
                   timestamp: new Date(msg.timestamp),
+                  isStreaming: false,
                 })),
                 pdfIds: chat.pdf_ids || c.pdfIds,
               }
@@ -281,8 +286,8 @@ export const useChatStore = create<ChatStore>((set, get) => ({
       const aiResponse = data.response;
       const metadata = data.metadata;
 
-      // Format the response with metadata
-      const formattedResponse = `${aiResponse}\n\n----\nLLM: ${metadata.model} | Provider: ${metadata.provider} | Time: ${metadata.response_time} | Input Tokens: ${metadata.input_tokens} | Output Tokens: ${metadata.output_tokens} | Documents: ${metadata.documents_retrieved}`;
+      // Ensure we just use the raw response without the appended footprint metadata text
+      const formattedResponse = aiResponse;
 
       // Stream the response character by character
       let i = 0;
@@ -489,6 +494,7 @@ export const useChatStore = create<ChatStore>((set, get) => ({
   setSelectedModel: (model) => set({ selectedModel: model }),
   setSambanovaApiKey: (key) => set({ sambanovaApiKey: key }),
   setNResults: (n) => set({ nResults: n }),
+  setTtsVoice: (voice) => set({ ttsVoice: voice }),
   toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
   togglePdfPanel: () => set((s) => ({ pdfPanelOpen: !s.pdfPanelOpen })),
 

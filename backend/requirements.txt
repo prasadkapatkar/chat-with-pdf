@@ -19,3 +19,12 @@ Flask
 Flask-CORS
 python-multipart
 PyPDF2
+faster_whisper
+# PyTorch (CPU) and torchvision - ensure matching builds on Windows
+# If you use a CPU-only build, install torchvision from the PyTorch CPU index:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torchvision
+torch==2.10.0
+torchvision==0.25.0
+
+# Improved layout analysis (optional)
+pymupdf_layout

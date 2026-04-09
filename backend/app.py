@@ -20,6 +20,10 @@ from marker.models import create_model_dict
 from flask import Flask, request, jsonify, send_file
 from flask_cors import CORS
 
+import asyncio
+from faster_whisper import WhisperModel
+import edge_tts
+
 from langchain_ollama import OllamaEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import Chroma
@@ -109,8 +113,8 @@ def get_available_models():
     """Fetches the installed Ollama models."""
     try:
         env = os.environ.copy()
-        env["OLLAMA_MODELS"] = r"E:\ollama_models"
-        ollama_path = r"E:\Ollama\ollama.exe"
+        env["OLLAMA_MODELS"] = r"D:\ollama_models"
+        ollama_path = r"D:\Ollama\ollama.exe"
 
         result = subprocess.run(
             [ollama_path, "list"],
@@ -119,7 +123,7 @@ def get_available_models():
             check=True,
             env=env
         )
-
+ 
         models = [
             line.split()[0]
             for line in result.stdout.strip().split("\n")
@@ -791,6 +795,84 @@ def delete_collection():
 
     except Exception as e:
         logger.error(f"Error deleting collection: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+# Voice endpoints
+whisper_model = None
+
+@app.route('/api/stt', methods=['POST'])
+def handle_stt():
+    """Speech-to-Text endpoint."""
+    global whisper_model
+    try:
+        if 'audio' not in request.files:
+            return jsonify({'error': 'No audio file provided'}), 400
+            
+        file = request.files['audio']
+        if file.filename == '':
+            return jsonify({'error': 'No selected file'}), 400
+            
+        # Optional: Save temporarily
+        temp_path = os.path.join(app.config['UPLOAD_FOLDER'], f"temp_stt_{uuid.uuid4().hex}.webm")
+        file.save(temp_path)
+        
+        # Initialize whisper (lazy load on first request)
+        if whisper_model is None:
+            logger.info("Initializing faster-whisper model (base)...")
+            # Using 'base' and CPU by default for broader compatibility without GPU setup.
+            # int8 helps with memory. Can be updated to GPU if needed.
+            whisper_model = WhisperModel("base", device="cpu", compute_type="int8")
+            
+        logger.info(f"Transcribing audio file: {temp_path}")
+        segments, info = whisper_model.transcribe(temp_path, beam_size=5)
+        text = " ".join([segment.text for segment in segments])
+        
+        logger.info(f"Transcription complete: {text[:50]}...")
+        
+        # Cleanup
+        try:
+            os.remove(temp_path)
+            logger.info("Removed temporary audio file")
+        except Exception as cleanup_err:
+            logger.warning(f"Failed to cleanup temp file {temp_path}: {cleanup_err}")
+            
+        return jsonify({'text': text.strip()})
+        
+    except Exception as e:
+        logger.error(f"Error in STT endpoint: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/tts', methods=['POST'])
+def handle_tts():
+    """Text-to-Speech endpoint using Edge-TTS."""
+    try:
+        data = request.json
+        if not data or 'text' not in data:
+            return jsonify({'error': 'No text provided'}), 400
+            
+        text = data['text'].strip()
+        voice = data.get('voice', 'en-US-AndrewNeural') # fallback default
+
+        if not text:
+             return jsonify({'error': 'Empty text'}), 400
+             
+        output_file = f"tts_response_{uuid.uuid4().hex}.mp3"
+        output_path = os.path.join(app.config['UPLOAD_FOLDER'], output_file)
+        
+        async def _generate_tts():
+            logger.info(f"Generating TTS for: {text[:50]}... with voice: {voice}")
+            communicate = edge_tts.Communicate(text, voice)
+            await communicate.save(output_path)
+            
+        # Run async function mapping
+        asyncio.run(_generate_tts())
+        
+        # For simplicity, returning the file directly. 
+        # The browser will play the audio clip and tmp auto cleanups handle old files or user deleting cache
+        return send_file(output_path, mimetype='audio/mpeg')
+        
+    except Exception as e:
+        logger.error(f"Error in TTS endpoint: {str(e)}")
         return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':

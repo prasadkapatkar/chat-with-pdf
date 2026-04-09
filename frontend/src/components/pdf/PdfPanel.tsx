@@ -143,6 +143,8 @@ export function PdfPanel() {
     setSambanovaApiKey,
     nResults,
     setNResults,
+    ttsVoice,
+    setTtsVoice,
     updatePdf
   } = useChatStore();
 
@@ -316,7 +318,22 @@ export function PdfPanel() {
               className="w-full"
             />
           </div>
-        </div>
+          <div className="space-y-1.5 pt-2 border-t border-sidebar-border">
+            <Label className="text-xs">Voice (Text-to-Speech)</Label>
+            <Select value={ttsVoice || 'en-US-AndrewNeural'} onValueChange={setTtsVoice}>
+              <SelectTrigger className="h-9 text-sm">
+                <SelectValue placeholder="Select a voice" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="en-US-JennyNeural">Female (Jenny)</SelectItem>
+                <SelectItem value="en-US-AriaNeural">Female (Aria)</SelectItem>
+                <SelectItem value="en-US-AvaNeural">Female (Ava)</SelectItem>
+                <SelectItem value="en-US-GuyNeural">Male (Guy)</SelectItem>
+                <SelectItem value="en-US-BrianNeural">Male (Brian)</SelectItem>
+                <SelectItem value="en-US-AndrewNeural">Male (Andrew)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>        </div>
       </div>
     </div>
   );

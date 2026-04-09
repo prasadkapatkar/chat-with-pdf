@@ -10,7 +10,7 @@ export function ChatInput() {
   const [input, setInput] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { sendMessage, streamingMessageId, analysisMode, setAnalysisMode } = useChatStore();
-  const { isListening, transcript, startListening, stopListening, resetTranscript, isSupported } = useSpeechToText();
+  const { isListening, isProcessing, transcript, startListening, stopListening, resetTranscript, isSupported } = useSpeechToText();
 
   const isStreaming = !!streamingMessageId;
 
@@ -108,11 +108,11 @@ export function ChatInput() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={isListening ? 'Listening...' : 'Ask anything about your PDF...'}
+            placeholder={isListening ? 'Listening...' : isProcessing ? 'Transcribing...' : 'Ask anything about your PDF...'}
             rows={1}
             className="flex-1 resize-none bg-transparent text-sm outline-none placeholder:text-muted-foreground min-h-[36px] max-h-[160px] py-2 px-2"
             aria-label="Chat message input"
-            disabled={isStreaming}
+            disabled={isStreaming || isProcessing}
           />
           <div className="flex items-center gap-1 flex-shrink-0 pb-0.5">
             {isSupported && (

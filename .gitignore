@@ -24,3 +24,5 @@ dist-ssr
 *.sw?
 chat_env
 .env
+__pycache__
+imgs
